@@ -785,6 +785,10 @@ app.whenReady().then(() => {
   pairing.on('change', pushState);
   pairing.on('request', showWindow);
   peer = new Peer(server, link);
+  const displaySwitch = require('../shared/display-switch').startDisplaySwitch({
+    platform: 'darwin', dir: app.getPath('userData'), peer, remoteOS: P.OS.WIN
+  });
+  if (displaySwitch) app.once('before-quit', () => displaySwitch.stop());
   peer.setPlain(settings.files.plain === true); // Files › Encrypt file transfers
   // The files engine (shared/fx2.js) stays up while another TwinDesk computer is on the network: a
   // session with it then starts without waiting for it. Alone, it isn't running at all.
@@ -1291,7 +1295,7 @@ app.whenReady().then(() => {
       n.show();
     },
   });
-  updates.start();
+  if (!displaySwitch) updates.start();
   Look.applyTheme(nativeTheme, settings.ui.theme);
   nativeTheme.on('updated', () => pushState());
   // The system accent colour changed (General › Appearance › System follows it).

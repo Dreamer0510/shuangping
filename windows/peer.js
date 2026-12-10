@@ -129,7 +129,12 @@ class Peer {
 
   on(type, fn) {
     if (!this.handlers.has(type)) this.handlers.set(type, []);
-    this.handlers.get(type).push(fn);
+    const handlers = this.handlers.get(type);
+    handlers.push(fn);
+    return () => {
+      const index = handlers.indexOf(fn);
+      if (index >= 0) handlers.splice(index, 1);
+    };
   }
 
   onState(fn) {

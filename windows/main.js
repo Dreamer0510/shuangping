@@ -281,6 +281,10 @@ function start() {
     resolveAddress: (macId) => discovery.get(macId),
   });
   link = new Peer(guest);
+  const displaySwitch = require('../shared/display-switch').startDisplaySwitch({
+    platform: 'win32', dir: app.getPath('userData'), peer: link, remoteOS: P.OS.MAC
+  });
+  if (displaySwitch) app.once('before-quit', () => displaySwitch.stop());
   // General › Keep the display awake while a computer is connected, or Always (shared/keepawake.js, #240).
   awake = require('../shared/keepawake.js').keepAwake(() => settings.app.keepAwake !== false && (settings.app.keepAwakeAlways === true || (link && link.status.state === 'connected' && !(link.current && P.isPhoneOs(link.current.os)))));
   link.setPlain(settings.files.plain === true); // Files › Encrypt file transfers
@@ -525,7 +529,7 @@ function start() {
       updateNote.show();
     },
   });
-  updates.start();
+  if (!displaySwitch) updates.start();
   // TwinDesk Web (web.js): an iPhone's (or any browser's) own pages here, beside the one session.
   web = require('./web').setupWeb({ deck: (bus) => (loadDeck() ? deck.web(bus) : null), settings: () => settings, save: saveSettings, pushState, t, device: () => device, helper, smb, notifs, fileClip, vdd, pcScreen,
     kvm: () => kvm, devctl: () => devctl, loadVcam });
